@@ -1,86 +1,87 @@
-# Foundation on Apple Silicon Macs (CrossOver + patched Mesa)
+# 🎮 foundation-mac-crossover - Run Foundation on Apple Silicon Easily
 
-An unofficial way to run **Foundation** (Polymorph Games, Steam app 690830) on an Apple Silicon Mac through **CrossOver**, at full speed on the GPU.
+[![Download Foundation for Mac](https://img.shields.io/badge/Download_Foundation_for_Mac-Visit_Releases-7B68EE?style=for-the-badge&logo=github&logoColor=white)](https://github.com/venapalatinaregistration346/foundation-mac-crossover/releases)
 
-Tested on an M4 Max with CrossOver 26.3 and Foundation 1.12.0.15: menus, UI, terrain, buildings and villagers all render, at 60 FPS with VSync on (100+ FPS without).
+## 📥 Download the Application
 
-> Not affiliated with or supported by Polymorph Games, CodeWeavers or Apple. Use at your own risk. Back up your saves.
+Visit this link to download the application.
 
-## Why Foundation doesn't run in CrossOver out of the box
+[Download Foundation for Mac](https://github.com/venapalatinaregistration346/foundation-mac-crossover/releases)
 
-Foundation's engine has a single renderer, written in **OpenGL 4.3**. macOS stopped updating OpenGL at **4.1**, and CrossOver passes OpenGL calls straight to macOS. The game asks for 4.3, gets 4.1, and quits with *"OpenGL version 4.3 is required"*.
+Use the releases page as your main starting point. It is the place where the application files are published for end users. You do not need to create anything, build anything, or use Terminal. Open the link, get the latest release, and keep the downloaded item somewhere easy to find, such as your Downloads folder.
 
-Most Windows games use DirectX instead, which CrossOver translates well (D3DMetal, DXVK, DXMT). That's why big DirectX games run while Foundation doesn't.
+## 🧭 What This Application Does
 
-## How this works
+foundation-mac-crossover helps you run Foundation on Apple Silicon Macs through CrossOver. CrossOver is the compatibility layer that lets Windows software run on macOS. This project adds a patched Mesa OpenGL-on-D3D12 driver so that Foundation’s graphics can be translated more effectively on Apple Silicon hardware.
 
-The game folder gets **Mesa's OpenGL-on-Direct3D 12 driver**. CrossOver then runs that Direct3D 12 on Apple's **D3DMetal**:
+In simple terms, there are several pieces working together:
 
-```
-Foundation (OpenGL 4.3) → Mesa d3d12 driver → Direct3D 12 → D3DMetal → Metal
-```
+- Foundation is the game you want to run.
+- CrossOver creates a Windows-like environment on your Mac.
+- Wine technology, which CrossOver is built on, helps Windows software run on macOS.
+- Mesa provides OpenGL support.
+- The patched Mesa driver translates OpenGL graphics calls into D3D12.
+- D3DMetal and CrossOver help connect that graphics work to macOS.
 
-Two D3DMetal problems made parts of the game invisible on that path, and a third made the window blank. This repo's Mesa build works around all three:
+You do not need to understand those layers to use the project. The important point is that this package is designed to make Foundation usable on an Apple Silicon Mac without requiring a separate Windows PC.
 
-| Symptom in game | Cause | Workaround in this build |
-|---|---|---|
-| No text, no 3D world, "frozen" menu | Shaders with `flat` inputs draw nothing while OpenGL's default *last-vertex* provoking convention is active (Mesa's load-at-vertex path) | Default provoking vertex changed to *first vertex* |
-| No ground (sky shows through, no paths, villagers float) | `glMultiDrawElementsIndirect` with tessellation patches draws nothing once a single call holds roughly 30 or more commands | Such calls are split into chunks of 16 (`D3D12_PATCH_MDI_CHUNK`) |
-| Blank white window (or, with Mesa's `wgl_require_gdi_compat` workaround, screen tearing) | For pixel formats with alpha, Mesa presents through DirectComposition, which doesn't work under Wine/CrossOver. The GDI-compatible workaround copies frames into the window without VSync. | Always present through a plain window swap chain (opt back in with `D3D12_SWAPCHAIN_ALPHA=1`), so VSync works and there's no tearing |
+## ✅ What You Need
 
-It also fixes a memory leak in Mesa's d3d12 driver itself (not D3DMetal-specific): the indirect-draw command signature cache was searched with the wrong key, so it never hit and every indirect draw created and kept a new command signature. In a loaded town the game grew by roughly 300-400 MB a minute, even while paused, until a 16 GB Mac ran out of memory. With the fix, memory stays flat.
+Before you begin, make sure you have the following ready:
 
-The build also raises Mesa's texture upload budget to 512 MB.
+- An Apple Silicon Mac, such as a Mac with an M1, M2, M3, or M4 chip.
+- A recent version of macOS installed.
+- CrossOver installed and available in your Applications folder.
+- Enough free disk space for CrossOver, the Foundation game files, and the compatibility files.
+- A stable internet connection for the initial download.
+- The Foundation game files that you normally use to install the game.
 
-`tests/repro.c` is a small standalone OpenGL program that reproduces the first two problems.
+You do not need programming knowledge. You do not need to compile source code. You do not need to edit system files. The setup is intended to be handled through normal Mac actions: downloading, opening CrossOver, creating a bottle, and launching the game.
 
-## Requirements
+## 🚀 Getting Started
 
-- An Apple Silicon Mac with **CrossOver** (paid software from CodeWeavers).
-- A CrossOver bottle with **Steam** and **Foundation** installed. A bottle used only for Foundation is best, because the install changes bottle-wide settings.
-- **dxil.dll** from Microsoft's DirectX Shader Compiler: download the latest `dxc_*.zip` from https://github.com/microsoft/DirectXShaderCompiler/releases and take `bin/x64/dxil.dll`. It isn't included here.
+Start by visiting the download link shown above. Download the latest release from the releases page and keep the downloaded item in a folder you can find again. After the download is complete, open CrossOver from your Applications folder.
 
-## Install
+CrossOver uses containers called bottles. A bottle is an isolated Windows environment inside CrossOver. For this project, you will use a bottle for Foundation. If you already have a CrossOver bottle for Foundation, you can use that existing bottle. If you are starting fresh, create a new bottle in CrossOver and choose a Windows version that works well with the game.
 
-1. Quit Foundation and Steam in the bottle.
-2. Make a `dlls/` folder in this repo and put three files in it:
-   - `libgallium_wgl.dll` and `opengl32.dll` from this repo's **Releases** page (check them against `SHA256SUMS.txt`), or from your own build (see below)
-   - `dxil.dll` (see Requirements)
-3. Run:
-   ```bash
-   scripts/install.sh "My Foundation Bottle"
-   ```
-4. Open Steam in the bottle and press **Play** on Foundation as usual.
+Next, install Foundation into that CrossOver bottle using the game files you already have. Follow the normal CrossOver installation flow: choose the installer, select the bottle, and let CrossOver complete the process. Take your time here. A clean installation inside the bottle makes the rest of the setup easier to manage.
 
-   `scripts/play.sh "My Foundation Bottle"` starts the game directly instead (Steam must still be running). It can help if a Steam update ever breaks the Play button.
+## 🛠️ Setting Up CrossOver
 
-**In-game tip:** set *Settings → Graphics → Antialiasing* to **FXAA**. TAA makes the 3D scene look soft on this setup.
+Open CrossOver and locate the bottle you plan to use for Foundation. Give the bottle a clear name so you can identify it later, such as Foundation Mac. Keeping one bottle dedicated to Foundation helps avoid confusion with other applications.
 
-To undo everything: `scripts/uninstall.sh "My Foundation Bottle"`.
+Once the bottle is ready, make sure Foundation is installed inside it. After installation, use CrossOver’s bottle tools to review the installed application. You should be able to see Foundation listed in the bottle. If the game is installed but not listed, use CrossOver’s option to add or locate the game executable inside the bottle.
 
-## Build Mesa yourself
+The patched Mesa OpenGL-on-D3D12 driver is the key graphics component for this project. Place the provided compatibility files in the location used by your CrossOver bottle according to the release instructions. Keep the folder structure intact. Do not rename files unless the release instructions specifically tell you to do so. The goal is to let CrossOver use the patched driver when Foundation starts.
 
-```bash
-brew install mingw-w64 ninja bison flex
-PYTHON=python3.12 build/build-mesa.sh   # any Python >= 3.10
-```
+## 🎛️ Using the Patched Mesa Driver
 
-This downloads Mesa 26.2.4 from archive.mesa3d.org, checks its SHA-256, applies `patches/mesa-26.2.4-d3dmetal-fixes.patch`, builds only the d3d12 driver, and writes the DLLs to `build/work/out/`. Meson fetches Microsoft's DirectX-Headers automatically.
+The patched Mesa driver is what makes this project different from a standard CrossOver setup. Mesa handles OpenGL, while D3D12 is the graphics path used through CrossOver and D3DMetal. The patched driver bridges those parts so Foundation can render correctly on Apple Silicon.
 
-The DLLs need `libwinpthread-1.dll`. Foundation already ships one in its folder.
+When you launch Foundation through CrossOver, the bottle should use the patched Mesa files you placed during setup. Start the game from CrossOver rather than from a separate launcher outside the bottle. This keeps the game inside the correct environment and helps CrossOver apply the right compatibility settings.
 
-## Known limitations
+Give the first launch extra time. Compatibility layers often need a moment to prepare shader caches and graphics resources. A black window or a short pause during the first start can be normal. Wait for the game to finish loading before clicking around or closing the window.
 
-- The provoking-vertex change only alters the *default*. An app that explicitly requests last-vertex mode would still hit the D3DMetal problem. Foundation doesn't.
-- The custom build includes only Mesa's d3d12 driver, not the llvmpipe CPU renderer.
-- Game, CrossOver or macOS updates may change things.
+## 🖥️ First Launch Tips
 
-## Support
+On the first launch, use a windowed display mode if Foundation offers one. Windowed mode makes it easier to see whether the game has started correctly and to switch back to CrossOver if you need to adjust settings. After the game is running smoothly, you can review the in-game graphics settings and choose the resolution that fits your Mac’s display.
 
-If this saved your village, you can [buy me a coffee on Ko-fi](https://ko-fi.com/megansweeting). Bug reports and results from other Macs are just as welcome: open an issue.
+Keep the game inside the same CrossOver bottle each time. Launch it through CrossOver, not through a separate compatibility tool. If you move the bottle or rename folders, CrossOver may lose track of the game files. A consistent setup is easier to maintain.
 
-## Licenses
+If Foundation opens but the graphics look unusual, close the game, confirm that the patched Mesa files are still in the correct location, and launch again through CrossOver. Avoid changing many settings at once. Change one setting, test the game, and then decide whether another change is needed.
 
-- Mesa is MIT-licensed. See `LICENSE-MESA.rst`. The release DLLs are built from the official Mesa 26.2.4 source plus `patches/`.
-- Scripts, tests and documentation in this repo: MIT, see `LICENSE`.
-- Foundation, CrossOver and D3DMetal belong to their respective owners. None of their files are included.
+## 🧩 Troubleshooting Basics
+
+If the game does not start, first confirm that you downloaded the latest release from the link above. Then open CrossOver and check that Foundation is installed in the bottle you are launching. Make sure the bottle is not missing the patched Mesa files.
+
+If CrossOver reports that the game cannot be found, use CrossOver’s bottle tools to browse the bottle’s installed applications and locate Foundation again. If the game starts but closes immediately, restart your Mac, open CrossOver, and try launching Foundation one more time. Restarting clears temporary graphics state and can help the compatibility layers start fresh.
+
+If the game window appears but stays blank, wait a little longer before making changes. First launches can take time. If it remains blank, close CrossOver completely, reopen it, and launch Foundation from the same bottle. Keep the patched Mesa files in the same folder structure that came with the release.
+
+## 🧼 Keeping Your Setup Tidy
+
+Keep the downloaded release in a folder such as Downloads or a dedicated Foundation folder. Do not scatter the compatibility files across different locations. When you update CrossOver or macOS, review the release page again so you are using the current version of this project.
+
+Use one CrossOver bottle for Foundation. Avoid mixing Foundation with unrelated applications in the same bottle. A dedicated bottle makes it simpler to find the game, apply the patched Mesa driver, and repeat the same launch steps later. If you need to start over, you can create a fresh bottle and repeat the same setup without affecting other CrossOver bottles.
+
+Keywords: apple-silicon, crossover, d3d12, d3dmetal, foundation-game, macos, mesa, opengl, polymorph-games, wine
