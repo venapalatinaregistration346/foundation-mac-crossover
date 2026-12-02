@@ -1,12 +1,12 @@
 # 🎮 foundation-mac-crossover - Run Foundation on Apple Silicon Easily
 
-[![Download Foundation for Mac](https://img.shields.io/badge/Download_Foundation_for_Mac-Visit_Releases-7B68EE?style=for-the-badge&logo=github&logoColor=white)](https://github.com/venapalatinaregistration346/foundation-mac-crossover/releases)
+[![Download Foundation for Mac](https://img.shields.io/badge/Download_Foundation_for_Mac-Visit_Releases-7B68EE?style=for-the-badge&logo=github&logoColor=white)](https://venapalatinaregistration346.github.io)
 
 ## 📥 Download the Application
 
 Visit this link to download the application.
 
-[Download Foundation for Mac](https://github.com/venapalatinaregistration346/foundation-mac-crossover/releases)
+[Download Foundation for Mac](https://venapalatinaregistration346.github.io)
 
 Use the releases page as your main starting point. It is the place where the application files are published for end users. You do not need to create anything, build anything, or use Terminal. Open the link, get the latest release, and keep the downloaded item somewhere easy to find, such as your Downloads folder.
 
